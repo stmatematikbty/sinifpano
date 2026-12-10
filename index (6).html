@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sınıf Duyuru Panosuna</title>
+  <style>
+    body{font-family:"Segoe UI",system-ui,sans-serif;background:#e6ece7;color:#22302a;margin:0;padding:16px 20px;display:flex;flex-direction:column;gap:14px}
+    .topbar{background:#f6f8f4;border:1px solid #cfd9d2;border-radius:16px;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+    .brand{display:flex;align-items:center;gap:14px}
+    .brand img{width:52px;height:52px;object-fit:contain;border-radius:10px;background:#eef3ed;padding:4px}
+    .clock{text-align:right}.clock .t{font-size:1.9rem;font-weight:700;color:#2f6b5b}.clock .d{font-size:.88rem;color:#5a6b63}
+    .grid{display:grid;grid-template-columns:1.1fr 1.3fr 1fr;gap:14px}
+    .col{display:flex;flex-direction:column;gap:14px}
+    .card{background:#f6f8f4;border:1px solid #cfd9d2;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+    .title{font-size:.92rem;font-weight:700;color:#2f6b5b;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center}
+    .badge{background:#dcebe5;color:#2f6b5b;padding:3px 10px;border-radius:999px;font-size:.78rem;text-transform:none}
+    .duyuru{padding:9px 12px;border-left:4px solid #b86b35;background:#f7ece3;border-radius:0 8px 8px 0;margin-bottom:8px}
+    .subgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .box{border:1px solid #cfd9d2;border-radius:12px;padding:11px;background:#eef3ed}
+    table{width:100%;border-collapse:collapse;font-size:.78rem}
+    th,td{border:1px solid #cfd9d2;padding:4px;text-align:center}
+    th{background:#dcebe5}
+    .beceri{background:#dcebe5;border:1px solid #cfd9d2;border-radius:12px;padding:14px}
+    select{padding:6px 10px;border-radius:8px;border:1px solid #cfd9d2;background:#eef3ed;color:#22302a;font-weight:600}
+    .bottom-rules{background:#f6f8f4;border:1px solid #cfd9d2;border-radius:16px;padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+    .rules-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}
+    .rule-pill{border-radius:12px;padding:9px 12px;border:1px solid rgba(34,48,42,.1)}
+    @keyframes kay{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+    @media(max-width:1100px){.grid,.subgrid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="brand">
+      <img id="logo" src="" alt="Logo">
+      <div>
+        <div style="font-size:1.55rem;font-weight:700">Sınıf Duyuru Panosuna</div>
+        <div id="okul" style="color:#5a6b63;font-size:.88rem"></div>
+      </div>
+    </div>
+    <div id="hava" style="text-align:center"></div>
+    <div class="clock"><div class="t" id="saat"></div><div class="d" id="tarih"></div></div>
+  </div>
+  <div class="grid">
+    <div class="col">
+      <div class="card"><div class="title">Günün Sözü</div><div id="soz" style="font-size:1.08rem;font-style:italic"></div><div id="yazar" style="text-align:right;color:#5a6b63"></div></div>
+      <div class="card"><div class="title">Belirli Gün ve Haftalar</div><div id="gun" style="font-weight:600"></div></div>
+      <div class="card"><div class="title">Haftanın Yaşam Becerisi</div><div id="hbBaslik" style="font-weight:700;color:#2f6b5b;font-size:1.05rem"></div><div id="hbAcik" style="line-height:1.45"></div></div>
+      <div class="card"><div class="title">Atatürk Köşesi</div><div style="display:flex;gap:12px"><img id="ataImg" src="" style="width:72px;height:86px;object-fit:cover;border-radius:8px"><div><div id="ataSoz" style="font-style:italic"></div><div id="ataNot" style="color:#5a6b63;font-size:.84rem;margin-top:5px"></div></div></div></div>
+    </div>
+    <div class="col">
+      <div class="card" style="flex:1">
+        <div class="title"><span>Ders ve Yaşam Becerileri</span><span class="badge" id="mod">Ortaokul</span></div>
+        <div style="display:flex;gap:8px">
+          <select id="kademe"><option value="ortaokul">Ortaokul</option><option value="ilkokul">İlkokul</option></select>
+          <select id="sinif"></select>
+        </div>
+        <div id="ortaBox" class="subgrid">
+          <div class="box"><strong id="gunBaslik"></strong><div id="gunDers" style="margin-top:8px;font-size:.9rem"></div></div>
+          <div class="box"><strong>Haftalık Program</strong><div id="haftaTablo" style="margin-top:8px;overflow-x:auto"></div></div>
+        </div>
+        <div id="ilkoBox" class="beceri" style="display:none"><div id="becBaslik" style="font-weight:700;color:#2f6b5b;font-size:1.08rem"></div><div id="becAcik" style="margin-top:6px;line-height:1.5"></div></div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="card"><div class="title">Ders Saat Takibi</div><div id="zilDurum" style="font-weight:700;color:#2f6b5b"></div><div id="zilDetay" style="color:#5a6b63;font-size:.88rem"></div><div id="zilListe" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:.84rem"></div></div>
+      <div class="card" id="gsCard" style="display:none"><div class="title">Geri Sayım</div><div id="gsListe"></div></div>
+      <div class="card" style="flex:1"><div class="title">Okul Duyuruları</div><div id="dyKap" style="max-height:300px;overflow:hidden;position:relative"><div id="duyurular"></div></div></div>
+    </div>
+  </div>
+  <div class="bottom-rules">
+    <div class="title"><span>Okulumuzda Güvenlik ve Düzen Kuralları</span><span style="font-size:.78rem;color:#5a6b63;text-transform:none">Pastel Kural Şeridi</span></div>
+    <div class="rules-strip" id="kurallarSerit"></div>
+  </div>
+  <script id="veri" type="application/json">{
+  "okulAdi": "Şerafettin Tunalı İlk/Ortaokulu",
+  "okulLogo": "",
+  "gununSozu": "",
+  "sozYazari": "",
+  "belirliGun": "",
+  "ataturkSozu": "",
+  "ataturkNot": "",
+  "ataturkGorsel": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a8/Ataturk1930s.jpg/220px-Ataturk1930s.jpg",
+  "guncelUrl": "",
+  "sozHavuzu": [
+    [
+      "Damlaya damlaya göl olur.",
+      "Atasözü"
+    ],
+    [
+      "Bir elin nesi var, iki elin sesi var.",
+      "Atasözü"
+    ],
+    [
+      "Sabreden derviş muradına ermiş.",
+      "Atasözü"
+    ],
+    [
+      "Ne ekersen onu biçersin.",
+      "Atasözü"
+    ],
+    [
+      "Küçük şeylere gereken önemi vermeyenler, büyük işlerde başarı gösteremezler.",
+      "Anonim"
+    ],
+    [
+      "Hayal gücü bilgiden daha önemlidir.",
+      "Albert Einstein"
+    ],
+    [
+      "Eğitim, dünyayı değiştirmek için kullanabileceğiniz en güçlü silahtır.",
+      "Nelson Mandela"
+    ],
+    [
+      "Bin millik bir yolculuk tek bir adımla başlar.",
+      "Lao Tzu"
+    ],
+    [
+      "Ne kadar yavaş gidersen git, durmadığın sürece önemli değil.",
+      "Konfüçyüs"
+    ],
+    [
+      "Eline, beline, diline sahip ol.",
+      "Hacı Bektaş-ı Veli"
+    ],
+    [
+      "Yaratılanı severiz, Yaratan'dan ötürü.",
+      "Yunus Emre"
+    ],
+    [
+      "Ya olduğun gibi görün, ya göründüğün gibi ol.",
+      "Mevlânâ"
+    ],
+    [
+      "Dünyada görmek istediğin değişimin kendisi ol.",
+      "Mahatma Gandhi"
+    ],
+    [
+      "Dahi yüzde bir ilham, yüzde doksan dokuz terdir.",
+      "Thomas Edison"
+    ],
+    [
+      "Başarılı bir insan olmaya çalışma, değerli bir insan olmaya çalış.",
+      "Albert Einstein"
+    ],
+    [
+      "Hayatta korkulacak bir şey yoktur, sadece anlaşılması gereken şeyler vardır.",
+      "Marie Curie"
+    ],
+    [
+      "Eğitimin kökleri acıdır ama meyveleri tatlıdır.",
+      "Aristoteles"
+    ],
+    [
+      "Bildiğim tek şey hiçbir şey bilmediğimdir.",
+      "Sokrates"
+    ],
+    [
+      "Birlikte çalışmak başarıdır.",
+      "Henry Ford"
+    ],
+    [
+      "Başarı, her gün tekrarlanan küçük çabaların toplamıdır.",
+      "Robert Collier"
+    ]
+  ],
+  "ataHavuzu": [
+    [
+      "Hayatta en hakiki mürşit ilimdir, fendir.",
+      "Bilim ve akıl yolunda ilerlemek, çağdaş uygarlığın temelidir."
+    ],
+    [
+      "Egemenlik kayıtsız şartsız milletindir.",
+      "Cumhuriyetimizin temel ilkelerinden biridir."
+    ],
+    [
+      "Yurtta sulh, cihanda sulh.",
+      "Barış, hem ülkemiz hem dünya için en değerli hedeftir."
+    ],
+    [
+      "Ne mutlu Türküm diyene!",
+      "Cumhuriyetin onuncu yıl nutkundan."
+    ],
+    [
+      "Bütün ümidim gençliktedir.",
+      "Gençlere duyduğu güveni anlatır."
+    ],
+    [
+      "Yeni nesil sizin eseriniz olacaktır.",
+      "Öğretmenlere duyulan güveni anlatır."
+    ],
+    [
+      "Türk milleti çalışkandır, Türk milleti zekidir.",
+      "Çalışmanın ve zekânın değerini vurgular."
+    ],
+    [
+      "Cumhuriyeti biz kurduk, onu yükseltecek ve yaşatacak sizsiniz.",
+      "Gençlere ve çocuklara seslenişidir."
+    ],
+    [
+      "Bir millet sanattan ve sanatkârdan mahrumsa tam bir hayata sahip olamaz.",
+      "Sanatın toplum hayatındaki önemini anlatır."
+    ]
+  ],
+  "beceriHavuzu": [
+    [
+      "Sorumluluk",
+      "Üstüme düşen görevi zamanında ve eksiksiz yaparım."
+    ],
+    [
+      "Saygı",
+      "Herkesin düşüncesine, emeğine ve eşyasına saygı gösteririm."
+    ],
+    [
+      "Dürüstlük",
+      "Her durumda doğruyu söylerim."
+    ],
+    [
+      "Empati",
+      "Arkadaşımın yerine kendimi koyar, duygularını anlamaya çalışırım."
+    ],
+    [
+      "Yardımseverlik",
+      "İhtiyacı olan arkadaşlarıma yardım ederim."
+    ],
+    [
+      "Sabır",
+      "İstediğim şeyi beklemeyi ve sırayı gözetmeyi bilirim."
+    ],
+    [
+      "İş Birliği",
+      "Grup çalışmalarında görev alır, birlikte başarırız."
+    ],
+    [
+      "Paylaşma",
+      "Sahip olduklarımı arkadaşlarımla paylaşırım."
+    ],
+    [
+      "Zaman Yönetimi",
+      "İşlerimi planlar, zamanımı iyi kullanırım."
+    ],
+    [
+      "Öz Denetim",
+      "Duygularımı ve davranışlarımı kontrol ederim."
+    ],
+    [
+      "Temizlik ve Düzen",
+      "Çevremi temiz ve düzenli tutarım."
+    ],
+    [
+      "Dinleme",
+      "Konuşan kişiyi sözünü kesmeden dinlerim."
+    ],
+    [
+      "Teşekkür ve Nezaket",
+      "Güzel sözler söyler, teşekkür etmeyi unutmam."
+    ],
+    [
+      "Problem Çözme",
+      "Bir sorunla karşılaşınca sakin kalır, çözüm yolları ararım."
+    ]
+  ],
+  "geriSayim": [],
+  "gunTakvimi": [
+    [
+      9,
+      1,
+      9,
+      30,
+      "Okul Başlangıç Ayı"
+    ],
+    [
+      9,
+      8,
+      9,
+      8,
+      "Dünya Okuma Yazma Günü"
+    ],
+    [
+      10,
+      1,
+      10,
+      1,
+      "Dünya Yaşlılar Günü"
+    ],
+    [
+      10,
+      4,
+      10,
+      10,
+      "Hayvanları Koruma Haftası"
+    ],
+    [
+      10,
+      5,
+      10,
+      5,
+      "Dünya Öğretmenler Günü"
+    ],
+    [
+      10,
+      15,
+      10,
+      15,
+      "Dünya Beyaz Baston Körler Günü"
+    ],
+    [
+      10,
+      16,
+      10,
+      16,
+      "Dünya Gıda Günü"
+    ],
+    [
+      10,
+      29,
+      10,
+      29,
+      "Cumhuriyet Bayramı"
+    ],
+    [
+      10,
+      29,
+      11,
+      4,
+      "Kızılay Haftası"
+    ],
+    [
+      11,
+      3,
+      11,
+      9,
+      "Organ Bağışı ve Nakli Haftası"
+    ],
+    [
+      11,
+      10,
+      11,
+      16,
+      "Atatürk Haftası"
+    ],
+    [
+      11,
+      10,
+      11,
+      10,
+      "Atatürk'ü Anma Günü"
+    ],
+    [
+      11,
+      14,
+      11,
+      14,
+      "Dünya Diyabet Günü"
+    ],
+    [
+      11,
+      20,
+      11,
+      20,
+      "Dünya Çocuk Hakları Günü"
+    ],
+    [
+      11,
+      24,
+      11,
+      24,
+      "Öğretmenler Günü"
+    ],
+    [
+      11,
+      25,
+      11,
+      25,
+      "Kadına Yönelik Şiddete Karşı Uluslararası Mücadele Günü"
+    ],
+    [
+      12,
+      1,
+      12,
+      1,
+      "Dünya AIDS Günü"
+    ],
+    [
+      12,
+      3,
+      12,
+      3,
+      "Dünya Engelliler Günü"
+    ],
+    [
+      12,
+      5,
+      12,
+      5,
+      "Dünya Gönüllüler Günü"
+    ],
+    [
+      12,
+      10,
+      12,
+      16,
+      "İnsan Hakları ve Demokrasi Haftası"
+    ],
+    [
+      12,
+      12,
+      12,
+      18,
+      "Tutum, Yatırım ve Türk Malları Haftası"
+    ],
+    [
+      1,
+      24,
+      1,
+      24,
+      "Uluslararası Eğitim Günü"
+    ],
+    [
+      2,
+      21,
+      2,
+      21,
+      "Uluslararası Anadil Günü"
+    ],
+    [
+      3,
+      1,
+      3,
+      7,
+      "Yeşilay Haftası"
+    ],
+    [
+      3,
+      1,
+      3,
+      7,
+      "Deprem Haftası"
+    ],
+    [
+      3,
+      8,
+      3,
+      8,
+      "Dünya Kadınlar Günü"
+    ],
+    [
+      3,
+      12,
+      3,
+      12,
+      "İstiklal Marşı'nın Kabulü ve Mehmet Akif Ersoy'u Anma Günü"
+    ],
+    [
+      3,
+      14,
+      3,
+      14,
+      "Tıp Bayramı"
+    ],
+    [
+      3,
+      18,
+      3,
+      18,
+      "Çanakkale Zaferi ve Şehitleri Anma Günü"
+    ],
+    [
+      3,
+      21,
+      3,
+      26,
+      "Orman Haftası"
+    ],
+    [
+      3,
+      21,
+      3,
+      27,
+      "Ağız ve Diş Sağlığı Haftası"
+    ],
+    [
+      3,
+      22,
+      3,
+      22,
+      "Dünya Su Günü"
+    ],
+    [
+      3,
+      24,
+      3,
+      30,
+      "Kütüphaneler Haftası"
+    ],
+    [
+      3,
+      27,
+      3,
+      27,
+      "Dünya Tiyatro Günü"
+    ],
+    [
+      4,
+      1,
+      4,
+      7,
+      "Kanser Haftası"
+    ],
+    [
+      4,
+      2,
+      4,
+      2,
+      "Dünya Otizm Farkındalık Günü"
+    ],
+    [
+      4,
+      7,
+      4,
+      7,
+      "Dünya Sağlık Günü"
+    ],
+    [
+      4,
+      22,
+      4,
+      22,
+      "Dünya Yer Günü"
+    ],
+    [
+      4,
+      23,
+      4,
+      23,
+      "Ulusal Egemenlik ve Çocuk Bayramı"
+    ],
+    [
+      5,
+      1,
+      5,
+      1,
+      "Emek ve Dayanışma Günü"
+    ],
+    [
+      5,
+      18,
+      5,
+      24,
+      "Müzeler Haftası"
+    ],
+    [
+      5,
+      19,
+      5,
+      19,
+      "Atatürk'ü Anma, Gençlik ve Spor Bayramı"
+    ],
+    [
+      5,
+      29,
+      5,
+      29,
+      "İstanbul'un Fethi"
+    ],
+    [
+      6,
+      5,
+      6,
+      5,
+      "Dünya Çevre Günü"
+    ]
+  ],
+  "duyurular": [],
+  "sinifMesajlari": [],
+  "hava": {
+    "ad": "Susurluk",
+    "lat": "39.914",
+    "lon": "28.156"
+  },
+  "okulKurallari": [
+    {
+      "baslik": "Gözetimli Alanlar",
+      "aciklama": "Bodrum ve teknik alanlara yalnızca öğretmen veya görevli eşliğinde gireriz."
+    },
+    {
+      "baslik": "Derse Zamanında Giriş",
+      "aciklama": "Zil çalınca sınıfa girer, araç gereçlerimizi hazırlar ve öğretmenimizi bekleriz."
+    },
+    {
+      "baslik": "Merdiven ve Koridorlar",
+      "aciklama": "Koridor ve merdivenlerde koşmadan, itişmeden yürür; merdivenleri sağdan kullanırız."
+    },
+    {
+      "baslik": "Bahçe Kuralları",
+      "aciklama": "Teneffüslerde, beden eğitimi ve giriş-çıkışlarda yalnızca ön bahçeyi kullanırız; arka bahçeye geçmeyiz."
+    },
+    {
+      "baslik": "Okul Sınırları",
+      "aciklama": "Ders ve teneffüslerde okul dışına çıkmayız; çitlerden iletişim kurmaz, eşya alıp vermeyiz. Erken çıkış için veli ve yönetim izni gerekir."
+    },
+    {
+      "baslik": "Temizlik",
+      "aciklama": "Sınıf, koridorlar, tuvaletler, ön bahçe ve okul çevresini temiz tutar; çöpleri kutuya atarız."
+    },
+    {
+      "baslik": "Acil Durum ve Bildirim",
+      "aciklama": "Kaza, rahatsızlık veya olumsuz bir durum gördüğümüzde hemen öğretmenimize ya da görevliye haber veririz."
+    },
+    {
+      "baslik": "Okul Eşyalarını Koru",
+      "aciklama": "Sıralara, tahtalara, panolara ve eğitim araçlarına zarar vermeyiz."
+    },
+    {
+      "baslik": "Yaşa ve Alana Saygı",
+      "aciklama": "İlkokul ve ortaokul öğrencileri ortak alanlarda birbirinin yaşına, alanına ve ders saatine saygı gösterir."
+    },
+    {
+      "baslik": "Görevlilerin Uyarıları",
+      "aciklama": "Nöbetçi öğretmenlerin ve okul personelinin güvenlik ve düzen uyarılarına uyarız."
+    },
+    {
+      "baslik": "Güvenli Davranış",
+      "aciklama": "Kendi güvenliğimize ve arkadaşlarımızın güvenliğine dikkat eder, kurallara her zaman uyarız."
+    }
+  ],
+  "dersSaatleri": {
+    "Pazartesi": [
+      {
+        "ders": "1. Ders",
+        "baslangic": "09:10",
+        "bitis": "09:50"
+      },
+      {
+        "ders": "2. Ders",
+        "baslangic": "10:10",
+        "bitis": "10:50"
+      },
+      {
+        "ders": "3. Ders",
+        "baslangic": "11:05",
+        "bitis": "11:45"
+      },
+      {
+        "ders": "4. Ders",
+        "baslangic": "12:00",
+        "bitis": "12:40"
+      },
+      {
+        "ders": "5. Ders",
+        "baslangic": "13:30",
+        "bitis": "14:10"
+      },
+      {
+        "ders": "6. Ders",
+        "baslangic": "14:25",
+        "bitis": "15:05"
+      },
+      {
+        "ders": "7. Ders",
+        "baslangic": "15:20",
+        "bitis": "16:00"
+      }
+    ],
+    "Salı": [
+      {
+        "ders": "1. Ders",
+        "baslangic": "09:10",
+        "bitis": "09:50"
+      },
+      {
+        "ders": "2. Ders",
+        "baslangic": "10:10",
+        "bitis": "10:50"
+      },
+      {
+        "ders": "3. Ders",
+        "baslangic": "11:05",
+        "bitis": "11:45"
+      },
+      {
+        "ders": "4. Ders",
+        "baslangic": "12:00",
+        "bitis": "12:40"
+      },
+      {
+        "ders": "5. Ders",
+        "baslangic": "13:30",
+        "bitis": "14:10"
+      },
+      {
+        "ders": "6. Ders",
+        "baslangic": "14:25",
+        "bitis": "15:05"
+      },
+      {
+        "ders": "7. Ders",
+        "baslangic": "15:20",
+        "bitis": "16:00"
+      }
+    ],
+    "Çarşamba": [
+      {
+        "ders": "1. Ders",
+        "baslangic": "09:10",
+        "bitis": "09:50"
+      },
+      {
+        "ders": "2. Ders",
+        "baslangic": "10:10",
+        "bitis": "10:50"
+      },
+      {
+        "ders": "3. Ders",
+        "baslangic": "11:05",
+        "bitis": "11:45"
+      },
+      {
+        "ders": "4. Ders",
+        "baslangic": "12:00",
+        "bitis": "12:40"
+      },
+      {
+        "ders": "5. Ders",
+        "baslangic": "13:30",
+        "bitis": "14:10"
+      },
+      {
+        "ders": "6. Ders",
+        "baslangic": "14:25",
+        "bitis": "15:05"
+      },
+      {
+        "ders": "7. Ders",
+        "baslangic": "15:20",
+        "bitis": "16:00"
+      }
+    ],
+    "Perşembe": [
+      {
+        "ders": "1. Ders",
+        "baslangic": "09:10",
+        "bitis": "09:50"
+      },
+      {
+        "ders": "2. Ders",
+        "baslangic": "10:10",
+        "bitis": "10:50"
+      },
+      {
+        "ders": "3. Ders",
+        "baslangic": "11:05",
+        "bitis": "11:45"
+      },
+      {
+        "ders": "4. Ders",
+        "baslangic": "12:00",
+        "bitis": "12:40"
+      },
+      {
+        "ders": "5. Ders",
+        "baslangic": "13:30",
+        "bitis": "14:10"
+      },
+      {
+        "ders": "6. Ders",
+        "baslangic": "14:25",
+        "bitis": "15:05"
+      },
+      {
+        "ders": "7. Ders",
+        "baslangic": "15:20",
+        "bitis": "16:00"
+      }
+    ],
+    "Cuma": [
+      {
+        "ders": "1. Ders",
+        "baslangic": "09:10",
+        "bitis": "09:50"
+      },
+      {
+        "ders": "2. Ders",
+        "baslangic": "10:10",
+        "bitis": "10:50"
+      },
+      {
+        "ders": "3. Ders",
+        "baslangic": "11:05",
+        "bitis": "11:45"
+      },
+      {
+        "ders": "4. Ders",
+        "baslangic": "12:00",
+        "bitis": "12:40"
+      },
+      {
+        "ders": "5. Ders",
+        "baslangic": "13:40",
+        "bitis": "14:20"
+      },
+      {
+        "ders": "6. Ders",
+        "baslangic": "14:35",
+        "bitis": "15:15"
+      },
+      {
+        "ders": "7. Ders",
+        "baslangic": "15:30",
+        "bitis": "16:10"
+      }
+    ]
+  },
+  "ortaokulProgram": {
+    "5-A": {
+      "Pazartesi": [
+        "Matematik",
+        "Türkçe",
+        "Türkçe",
+        "Fen Bilimleri",
+        "Bilişim",
+        "Bilişim",
+        "Görsel Sanatlar"
+      ],
+      "Salı": [
+        "Türkçe",
+        "Matematik",
+        "Sosyal Bilgiler",
+        "İngilizce",
+        "İngilizce",
+        "Din Kültürü",
+        "Müzik"
+      ],
+      "Çarşamba": [
+        "Fen Bilimleri",
+        "Fen Bilimleri",
+        "Matematik",
+        "Türkçe",
+        "Sosyal Bilgiler",
+        "Beden Eğitimi",
+        "Beden Eğitimi"
+      ],
+      "Perşembe": [
+        "İngilizce",
+        "Türkçe",
+        "Matematik",
+        "Matematik",
+        "Sosyal Bilgiler",
+        "Din Kültürü",
+        "Rehberlik"
+      ],
+      "Cuma": [
+        "Türkçe",
+        "Fen Bilimleri",
+        "Bilişim",
+        "İngilizce",
+        "Matematik",
+        "Seçmeli",
+        "Seçmeli"
+      ]
+    },
+    "5-B": {
+      "Pazartesi": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "Salı": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "Çarşamba": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "Perşembe": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "Cuma": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "6-A": {
+      "Pazartesi": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "Salı": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "Çarşamba": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "Perşembe": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "Cuma": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "7-A": {
+      "Pazartesi": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "Salı": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "Çarşamba": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "Perşembe": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "Cuma": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    },
+    "8-A": {
+      "Pazartesi": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "Salı": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "Çarşamba": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "Perşembe": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "Cuma": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ]
+    }
+  },
+  "_v": 2
+}</script>
+  <script>
+    const V = JSON.parse(document.getElementById("veri").textContent);
+    const GUNLER = ["Pazar","Pazartesi","Salı","Çarşamba","Perşembe","Cuma","Cumartesi"];
+    const HAFTA = ["Pazartesi","Salı","Çarşamba","Perşembe","Cuma"];
+    const PASTEL = ["#e3f2fd","#fce4ec","#fff8e1","#e8f5e9","#ede7f6","#e0f7fa","#fff3e0","#f3e5f5"];
+    document.getElementById("logo").src = V.okulLogo || "";
+    document.getElementById("okul").textContent = V.okulAdi || "";
+    const N=new Date(), GN=Math.floor((N.getTime()-N.getTimezoneOffset()*60000)/864e5);
+    const sec=(a,k)=>a&&a.length?a[(GN*7919+(k||0))%a.length]:null;
+    const sz=V.gununSozu?[V.gununSozu,V.sozYazari]:(sec(V.sozHavuzu)||["",""]);
+    document.getElementById("soz").textContent='"'+sz[0]+'"';
+    document.getElementById("yazar").textContent=sz[1]?"— "+sz[1]:"";
+    const as=V.ataturkSozu?[V.ataturkSozu,V.ataturkNot]:(sec(V.ataHavuzu,3)||["",""]);
+    document.getElementById("ataSoz").textContent='"'+as[0]+'"';
+    document.getElementById("ataNot").textContent=as[1]||"";
+    document.getElementById("ataImg").src=V.ataturkGorsel||"";
+    const bl=V.beceriHavuzu||[], hb=bl.length?bl[Math.floor((GN+3)/7)%bl.length]:["",""];
+    document.getElementById("hbBaslik").textContent=hb[0];
+    document.getElementById("hbAcik").textContent=hb[1];
+    function gunBul(){const y=N.getFullYear(),t=new Date(y,N.getMonth(),N.getDate());let a=[],u=null;
+      (V.gunTakvimi||[]).forEach(([m1,d1,m2,d2,ad])=>{[y-1,y,y+1].forEach(yy=>{const bs=new Date(yy,m1-1,d1),e=new Date(yy+(m2<m1?1:0),m2-1,d2);
+        if(t>=bs&&t<=e)a.push(ad);else if(bs>t){const f=Math.round((bs-t)/864e5);if(f<=14&&(!u||f<u[0]))u=[f,ad]}})});
+      return a.length?a.join(" • "):(u?"Yaklaşan: "+u[1]+" ("+u[0]+" gün sonra)":"Bugün için kayıtlı özel gün yok.")}
+    document.getElementById("gun").textContent=V.belirliGun||gunBul();
+    const t0=new Date(N.getFullYear(),N.getMonth(),N.getDate());
+    const gs=(V.geriSayim||[]).map(([ad,t])=>{const f=Math.round((new Date(t+"T00:00:00")-t0)/864e5);return f>=0?'<div style="padding:4px 0"><b>'+ad+'</b>: '+(f===0?"Bugün!":f+" gün kaldı")+'</div>':""}).join("");
+    if(gs){document.getElementById("gsCard").style.display="";document.getElementById("gsListe").innerHTML=gs}
+    document.getElementById("kurallarSerit").innerHTML = (V.okulKurallari||[]).map((k,i) =>
+      '<div class="rule-pill" style="background:' + PASTEL[i % PASTEL.length] + '"><div style="font-weight:700;font-size:.84rem">' + (i+1) + '. ' + k.baslik + '</div><div style="font-size:.8rem;margin-top:3px;line-height:1.35">' + k.aciklama + '</div></div>'
+    ).join("");
+
+    const kademe = document.getElementById("kademe");
+    const sinif = document.getElementById("sinif");
+    function doldur(){
+      sinif.innerHTML = "";
+      const src = kademe.value === "ortaokul" ? (V.ortaokulProgram||{}) : {};
+      Object.keys(src).forEach(k => { const o=document.createElement("option"); o.value=k; o.textContent=k; sinif.appendChild(o); });
+      ciz();
+    }
+    function duyuruCiz(){
+      const t=N.getFullYear()+"-"+String(N.getMonth()+1).padStart(2,"0")+"-"+String(N.getDate()).padStart(2,"0");
+      const sc=kademe.value==="ortaokul"?sinif.value:((window.PANO_AYAR||{}).sinif||"");
+      let h="";
+      (V.sinifMesajlari||[]).forEach(([sl,m,b])=>{if((!b||b>=t)&&sl.includes(sc))h+='<div class="duyuru" style="border-left-color:#2f6b5b;background:#e3f2fd"><b>'+sc+':</b> '+m+'</div>'});
+      (V.duyurular||[]).forEach(x=>{const m=Array.isArray(x)?x[0]:x,b=Array.isArray(x)?x[1]:"";if(!b||b>=t)h+='<div class="duyuru">'+m+'</div>'});
+      const el=document.getElementById("duyurular");el.style.animation="none";el.innerHTML=h;
+      if(el.scrollHeight>document.getElementById("dyKap").clientHeight+4){el.innerHTML=h+h;el.style.animation="kay "+Math.max(8,Math.round(el.scrollHeight/2/28))+"s linear infinite"}
+    }
+    function ciz(){
+      duyuruCiz();
+      const isOrt = kademe.value === "ortaokul";
+      document.getElementById("mod").textContent = isOrt ? "Ortaokul" : "İlkokul";
+      sinif.style.display = isOrt ? "" : "none";
+      document.getElementById("ortaBox").style.display = isOrt ? "grid" : "none";
+      document.getElementById("ilkoBox").style.display = isOrt ? "none" : "block";
+      const s = sinif.value;
+      const gAd = GUNLER[new Date().getDay()];
+      const aktif = HAFTA.includes(gAd) ? gAd : "Pazartesi";
+      if(isOrt){
+        const p = (V.ortaokulProgram||{})[s] || {};
+        document.getElementById("gunBaslik").textContent = s + " — " + aktif;
+        document.getElementById("gunDers").innerHTML = (p[aktif]||[]).map((d,i)=>'<div style="padding:3px 0">'+(i+1)+'. '+(d||"-")+'</div>').join("");
+        const maxD = Math.max(0, ...HAFTA.map(g=>(p[g]||[]).length));
+        let t = "<table><tr><th>#</th>"+HAFTA.map(g=>'<th>'+g.slice(0,3)+'</th>').join("")+"</tr>";
+        for(let i=0;i<maxD;i++){ t += "<tr><td>"+(i+1)+"</td>"+HAFTA.map(g=>'<td>'+((p[g]&&p[g][i])||"-")+'</td>').join("")+"</tr>"; }
+        document.getElementById("haftaTablo").innerHTML = t + "</table>";
+      } else {
+        document.getElementById("becBaslik").textContent = hb[0];
+        document.getElementById("becAcik").textContent = hb[1];
+      }
+    }
+    kademe.addEventListener("change", doldur);
+    sinif.addEventListener("change", ciz);
+    const AY=window.PANO_AYAR||{}; if(AY.kademe) kademe.value=AY.kademe;
+    doldur(); if(AY.sinif){ sinif.value=AY.sinif; ciz(); }
+
+    function dk(str){ const [h,m]=str.split(":").map(Number); return h*60+m; }
+    function tik(){
+      const n = new Date();
+      document.getElementById("saat").textContent = n.toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+      document.getElementById("tarih").textContent = n.toLocaleDateString("tr-TR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+      const now = n.getHours()*60 + n.getMinutes();
+      const DG=V.dersSaatleri||[], gA=GUNLER[new Date().getDay()]; const list=Array.isArray(DG)?DG:(DG[gA]||[]);
+      let dTxt = "Ders saatleri dışında", sTxt = "", aktif = -1;
+      for(let i=0;i<list.length;i++){
+        const b=dk(list[i].baslangic), e=dk(list[i].bitis);
+        if(now>=b && now<e){ aktif=i; dTxt=list[i].ders+" devam ediyor"; sTxt="Bitimine "+(e-now)+" dk ("+list[i].bitis+")"; break; }
+        if(i<list.length-1 && now>=e && now<dk(list[i+1].baslangic)){ dTxt="Teneffüs"; sTxt=list[i+1].ders+" saat "+list[i+1].baslangic; break; }
+        if(now<b){ dTxt="Ders başlamadı"; sTxt="İlk zil: "+list[i].baslangic; break; }
+      }
+      document.getElementById("zilDurum").textContent = dTxt;
+      document.getElementById("zilDetay").textContent = sTxt;
+      document.getElementById("zilListe").innerHTML = list.map((x,i)=>'<div style="padding:4px 6px;border-radius:6px;background:'+(i===aktif?'#dcebe5':'#eef3ed')+'">'+x.ders+': '+x.baslangic+'-'+x.bitis+'</div>').join("");
+    }
+    tik(); setInterval(tik, 1000);
+
+    const WMO={0:["☀️","Açık"],1:["🌤️","Az bulutlu"],2:["⛅","Parçalı bulutlu"],3:["☁️","Bulutlu"],45:["🌫️","Sisli"],48:["🌫️","Sisli"],51:["🌦️","Hafif çise"],53:["🌦️","Çise"],55:["🌦️","Çise"],61:["🌧️","Hafif yağmur"],63:["🌧️","Yağmur"],65:["🌧️","Kuvvetli yağmur"],71:["🌨️","Hafif kar"],73:["🌨️","Kar"],75:["❄️","Yoğun kar"],80:["🌦️","Sağanak"],81:["🌧️","Sağanak"],82:["⛈️","Şiddetli sağanak"],95:["⛈️","Fırtına"],96:["⛈️","Dolu"],99:["⛈️","Dolu"]};
+    async function hava(){
+      const H=V.hava||{ad:"Susurluk",lat:"39.914",lon:"28.156"};
+      try{
+        const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+H.lat+"&longitude="+H.lon+"&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1");
+        const j=await r.json(),c=j.current,d=j.daily,w=WMO[c.weather_code]||["🌡️",""];
+        document.getElementById("hava").innerHTML='<div style="font-size:1.9rem;font-weight:700">'+w[0]+' '+Math.round(c.temperature_2m)+'°C</div><div style="font-size:.82rem;color:#5a6b63">'+w[1]+' · '+H.ad+' · '+Math.round(d.temperature_2m_min[0])+'°/'+Math.round(d.temperature_2m_max[0])+'° · Yağış %'+d.precipitation_probability_max[0]+'</div>';
+      }catch(e){}
+    }
+    hava(); setInterval(hava,1800000);
+    function sigdir(){document.body.style.zoom=1;const k=innerHeight/document.body.scrollHeight;if(k<1)document.body.style.zoom=k}
+    addEventListener("load",sigdir);addEventListener("resize",sigdir);setInterval(sigdir,60000);
+    let imza = null;
+    async function guncelle(zorla){
+      try{
+        const r = await fetch((V.guncelUrl||"index.html")+"?v="+Date.now(),{cache:"no-store"});
+        const txt = await r.text();
+        if(txt.indexOf('id="veri"')<0) throw 0;
+        const yeni = txt.length+":"+txt.slice(-80);
+        if(zorla || (imza && imza!==yeni)){ document.open(); document.write(txt); document.close(); return; }
+        imza = yeni;
+      }catch(e){ if(zorla) location.reload(); }
+    }
+    guncelle(false); setInterval(()=>guncelle(false), 300000);
+    setInterval(()=>{ if(new Date().getDate()!==N.getDate()) guncelle(true); }, 60000);
+  </script>
+</body>
+</html>
